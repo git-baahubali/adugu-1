@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Adugu
 
-## Getting Started
+Set goals, show up daily, become your own anchor. A personal-growth web app:
+**goals + steps**, **daily affirmations**, a **daily story (journal)**, and a
+**progress dashboard** with streaks — all synced to the cloud behind a login.
 
-First, run the development server:
+Built with **Next.js 16 (App Router) + TypeScript + Tailwind v4 + Supabase**.
+
+## Setup (one-time, ~5 minutes)
+
+### 1. Create a Supabase project
+
+1. Go to [supabase.com](https://supabase.com) → **New project** (free tier is fine).
+2. Wait for it to finish provisioning.
+
+### 2. Add the database schema
+
+1. In Supabase: **SQL Editor → New query**.
+2. Paste the entire contents of [`supabase/schema.sql`](supabase/schema.sql) and **Run**.
+   - This creates the tables, locks them down with Row-Level Security (each user
+     only sees their own data), and seeds a starter set of affirmations for every
+     new account.
+
+### 3. Wire up your keys
+
+1. In Supabase: **Project Settings → API**.
+2. Copy the **Project URL** and the **anon / public** key.
+3. Open [`.env.local`](.env.local) and fill them in:
+
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
+   ```
+
+> Tip: For the fastest start, in **Authentication → Providers → Email**, you can
+> turn **"Confirm email" off** so sign-up logs you straight in. (Turn it back on
+> before sharing the app with anyone.)
+
+### 4. Run it
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>, create an account, and you're in.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What's where
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | Purpose |
+| --- | --- |
+| `app/login/` | Auth (email + password) and `signIn`/`signUp`/`signOut` actions |
+| `app/(app)/page.tsx` | **Today** hub — affirmation, daily story, next steps, streak |
+| `app/(app)/goals/` | Goals + steps with progress bars |
+| `app/(app)/journal/` | One story per day + history |
+| `app/(app)/affirmations/` | Affirmation of the day + manage your list |
+| `app/(app)/dashboard/` | Streak, goal counts, recent activity |
+| `app/(app)/actions.ts` | All server-side mutations |
+| `lib/supabase/` | Browser + server clients and the auth proxy helper |
+| `lib/dates.ts` | Local-day keys + streak calculation |
+| `proxy.ts` | Auth gate (Next 16's renamed `middleware`) |
+| `supabase/schema.sql` | Tables, RLS policies, seed data |
 
-## Learn More
+## How progress works
 
-To learn more about Next.js, take a look at the following resources:
+Completing a step, finishing a goal, or saving a daily story writes a row to
+`progress_log`. The dashboard and streak are computed from that log — any day
+with at least one event keeps your streak alive (it survives until you miss a
+full day).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Ideas for next
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Email/push reminders to write today's story
+- Mood-over-time chart
+- Goal templates themed around attachment work
+- Deploy to Vercel (add the two env vars in the project settings)
